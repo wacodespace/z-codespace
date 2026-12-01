@@ -50,7 +50,23 @@ source ~/.bashrc && proxy && icc             # 或 icx / igk，拉起第一个 A
   首次启动需在 macOS「系统设置 → 隐私与安全性」中批准并授予屏幕录制权限。配置文件 `flameshot.ini` 已由 `install.sh` 软链（区域截图快捷键 `Command+1`）。
 - **Alacritty**：macOS 已停用，不再安装。Linux 桌面如使用 Alacritty，其配置已由 `install.sh` 软链。
 
-### 5. AI 中转切换器（按需）
+### 5. Claude Code 与 Codex（CLI + macOS App）
+
+- **期望结果**：
+  - 全平台：Claude Code CLI（命令 `claude`）和 Codex CLI（命令 `codex`）。
+  - `macos-desktop`：另装两个桌面应用。Claude Code 的图形界面在 `Claude.app`（Homebrew cask `claude`）的 Code 里，没有单独的 Claude Code.app。Codex 桌面版已并入 `ChatGPT.app`（Homebrew cask `chatgpt`），打开后选 Codex。
+  - `ubuntu-desktop` / `ubuntu-server`：只装 CLI，不装桌面应用。
+- **macOS 安装**：
+  ```bash
+  brew install --cask claude-code codex claude chatgpt
+  ```
+  `claude-code` 和 `codex` 只提供 CLI，二进制在 `$(brew --prefix)/bin`。不要装已废弃的 cask `codex-app`（它会装旧的 `Codex.app`）。
+- **关键约束**：
+  - 官方已弃用 `npm install -g`。`icc` / `icx` 仍是没有 Homebrew 时的 npm 冷启动入口，装到 `~/.npm-global`。本清单的 cask 装好后不要再跑 `icc` / `icx`：`~/.npm-global/bin` 在 `configs/common/.bashrc` 里排在 Homebrew 前面，npm 副本会盖住 cask。若已经有 npm 副本，卸掉 `@anthropic-ai/claude-code` 和 `@openai/codex`。
+  - Linux 用官方安装脚本，二进制放 `~/.local/bin`。安装器若改写指向本仓库的 `~/.bashrc` / `~/.profile`，立即 `git checkout` 还原。
+  - 不在本仓库保存登录态、API Key 或 Base URL。桌面版和 CLI 各自登录；Codex 的 ChatGPT 登录在 `~/.codex/auth.json`，CLI 和桌面版读同一份。
+
+### 6. AI 中转切换器（按需）
 
 - **期望结果**：macOS 装桌面版 CC Switch（`brew install --cask cc-switch`）；Linux 装 `cc-switch-cli`（放 `~/.local/bin/cc-switch`）。
 - **关键约束**：本仓库只记录工具，**绝不保存 AI API Key / Base URL**。中转 provider 列表由切换器写入各 CLI 的原生配置（`~/.claude/settings.json`、Codex `config.toml`），`cc` / `cx` 启动器裸调即可生效。
