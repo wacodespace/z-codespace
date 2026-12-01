@@ -42,12 +42,14 @@ source ~/.bashrc && proxy && icc             # 或 icx / igk，拉起第一个 A
 ### 4. macOS 桌面应用（仅 `macos-desktop`）
 
 - **期望应用**：Homebrew、Ghostty、cmux（`manaflow-ai/cmux`，复用 `~/.config/ghostty/config`）、Rectangle、Flameshot、MesloLG Nerd Font（`font-meslo-lg-nerd-font`）。
-- **Flameshot 约束**：官方 Homebrew cask 因未公证已停用，必须使用本仓库提供的 cask：
-  ```bash
-  brew tap wacodespace/z-codespace https://github.com/wacodespace/z-codespace
-  brew install --cask wacodespace/z-codespace/flameshot
-  ```
-  首次启动需在 macOS「系统设置 → 隐私与安全性」中批准并授予屏幕录制权限。配置文件 `flameshot.ini` 已由 `install.sh` 软链（区域截图快捷键 `Command+1`）。
+- **Flameshot 安装与快捷键（区域截图 `Option+1`）**：
+  - 官方 Homebrew cask 因未公证已停用，必须通过本仓库提供的 cask（`Casks/flameshot.rb`）安装：
+    ```bash
+    brew tap wacodespace/z-codespace https://github.com/wacodespace/z-codespace
+    brew install --cask wacodespace/z-codespace/flameshot
+    ```
+  - 区域截图快捷键由 `configs/desktop/macos/.config/flameshot/flameshot.ini` 配置为 `TAKE_SCREENSHOT=Alt+1`（Qt 跨平台键位序列将 macOS 的 `Option` 键映射为 `Alt`），并由 `install.sh`（`scripts/profile-desktop.sh`）自动软链到 `~/.config/flameshot/flameshot.ini`。
+  - 安装后确认 `~/.config/flameshot/flameshot.ini` 指向本仓库软链；首次启动需在 macOS「系统设置 → 隐私与安全性」中批准并授予「屏幕录制」权限。若修改配置或更新软链时 Flameshot 已在运行，需重启 Flameshot 使 `Option+1` 生效。
 - **Alacritty**：macOS 已停用，不再安装。Linux 桌面如使用 Alacritty，其配置已由 `install.sh` 软链。
 
 ### 5. Claude Code 与 Codex（CLI + macOS App）
