@@ -72,3 +72,15 @@ source ~/.bashrc && proxy && icc             # 或 icx / igk，拉起第一个 A
 
 - **期望结果**：macOS 装桌面版 CC Switch（`brew install --cask cc-switch`）；Linux 装 `cc-switch-cli`（放 `~/.local/bin/cc-switch`）。
 - **关键约束**：本仓库只记录工具，**绝不保存 AI API Key / Base URL**。中转 provider 列表由切换器写入各 CLI 的原生配置（`~/.claude/settings.json`、Codex `config.toml`），`cc` / `cx` 启动器裸调即可生效。
+
+### 7. Magpie（CLI + App，按需）
+
+- **期望结果**：
+  - 全平台：Magpie（`yetone/magpie`，`usemagpie.ai`，AI 编码 Agent 本地模型网关）CLI（命令 `magpie`）。
+  - Desktop profile（`macos-desktop` / `ubuntu-desktop`）：装桌面应用；`ubuntu-server` 只装终端版 CLI（`magpie-cli`，二进制放 `~/.local/bin/magpie`）。
+- **macOS 约束**：
+  - 官方 Homebrew cask 为 `magpie`（`brew install --cask magpie`，安装 `/Applications/magpie.app`）；如需终端 CLI，可配合官方 tap `yetone/magpie-releases`（formula `magpie`）或官方安装脚本安装。
+- **Linux 约束**：
+  - 桌面版依赖 GTK 3 和 WebKitGTK 4.1；无头环境（`ubuntu-server`）使用终端版 `magpie-cli`，二进制放 `~/.local/bin/magpie`。
+  - 若使用官方安装脚本且其改写了指向本仓库的 `~/.bashrc` / `~/.profile`，立即 `git checkout` 还原。
+- **关键约束**：本仓库只记录工具，**绝不保存**登录态、API Key 或 `~/.config/magpie/` 下的配置文件。
