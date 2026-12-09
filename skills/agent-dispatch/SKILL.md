@@ -2,9 +2,10 @@
 name: agent-dispatch
 description: >-
   Dispatch tasks to locally registered CLI coding agents via agents.json (default: picode).
-  Use whenever the user says "派出 agent", "派 agent", "让 agent 执行", "dispatch agent",
-  or names a locally registered agent (such as picode). Do NOT substitute a built-in
-  subagent unless the user explicitly asks for one.
+  Use whenever the user says "派出 agent", "派 agent", "安排一个 agent", "让 agent 执行",
+  "dispatch agent", or names a locally registered agent (such as picode). Do NOT substitute
+  a built-in subagent or launch another Orca agent (e.g. antigravity/claude/codex) unless
+  the user explicitly asks for that specific agent.
 ---
 
 # Local Agent Dispatch
@@ -16,9 +17,9 @@ All local agents and the default target live in a single registry:
 
 ## Rules
 
-1. When the user says **"派出 agent" / "派 agent" / "让 agent …" / "dispatch agent"** without naming another agent, dispatch the `default` agent from `agents.json` (currently `picode`, running headless `-p` with `--permission-mode bypassPermissions`).
+1. When the user says **"派出 agent" / "派 agent" / "安排一个 agent" / "让 agent …" / "dispatch agent"** without naming another agent (even when combined with `/orca-cli`), dispatch the `default` agent from `agents.json` (currently `picode`, running headless `-p` with `--permission-mode bypassPermissions`).
 2. When the user names an agent or alias registered in `agents.json`, pass `--agent <name>`.
-3. Never fall back to a built-in subagent for these requests unless the user explicitly asks for one (e.g. "用内置 subagent" or "use builtin subagent").
+3. Never fall back to a built-in subagent or `orca agent launch` / `orca orchestration worker-start` / `orca worktree create --agent` for these requests unless the user explicitly names an external agent (such as Claude, Codex, Antigravity) or asks for a built-in subagent (e.g. "用内置 subagent").
 4. If `AGENT_DISPATCH_ACTIVE_AGENT` is already set in the environment, you are already running inside a dispatched agent—do not recursively dispatch the same task unless explicitly instructed.
 
 ## Commands

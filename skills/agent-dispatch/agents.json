@@ -1,17 +1,28 @@
 {
   "default": "picode",
   "triggers": [
-    "派出\\s*(?:一个|个)?\\s*agent",
-    "派\\s*(?:一个|个)?\\s*agent",
-    "叫\\s*(?:一个|个)?\\s*agent",
-    "让\\s*(?:一个|个)?\\s*agent",
-    "dispatch\\s+agent"
+    "(?:派出|派|安排|叫|让|找|起|开|启动)\\s*(?:一个|个|位|台)?\\s*agent",
+    "(?:dispatch|spawn|launch|assign)\\s+(?:an?\\s+)?agent"
   ],
   "bypass_patterns": [
     "内置\\s*subagent",
     "builtin\\s*subagent",
     "invoke_subagent",
     "research\\s*subagent"
+  ],
+  "external_agents": [
+    "antigravity",
+    "claude",
+    "codex",
+    "copilot",
+    "cursor",
+    "dsh",
+    "grok",
+    "muse",
+    "openclaude",
+    "opencode",
+    "opencode2",
+    "zcode"
   ],
   "agents": {
     "picode": {

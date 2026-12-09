@@ -3,7 +3,8 @@
 
 Reads agents.json from the same directory:
 - PreInvocation: injects a one-time system instruction when the user asks to dispatch an agent.
-- PreToolUse (invoke_subagent): denies invoke_subagent when triggered, forcing dispatch.py instead.
+- PreToolUse (invoke_subagent | run_command): denies built-in invoke_subagent and Orca agent
+  launch commands when triggered, forcing dispatch.py instead.
 """
 
 import hashlib
@@ -59,17 +60,28 @@ def match_dispatch_intent(user_input: str, config: Dict[str, Any]) -> Tuple[bool
             explicit_target = canonical
             break
 
-    # Trigger 1: generic trigger phrase (e.g. "派出 agent", "派 agent", "dispatch agent")
+    # Trigger 1: if user explicitly named an unregistered external agent (e.g. claude/codex/antigravity), do not hijack.
+    if explicit_target is None:
+        registered_tokens = {token.lower() for token, _ in alias_pairs}
+        for ext in config.get("external_agents", []):
+            ext_str = str(ext).strip()
+            if not ext_str or ext_str.lower() in registered_tokens:
+                continue
+            ext_pat = r"(?<![A-Za-z0-9_-])" + re.escape(ext_str) + r"(?![A-Za-z0-9_-])"
+            if re.search(ext_pat, user_input, re.IGNORECASE):
+                return False, None
+
+    # Trigger 2: generic trigger phrase (e.g. "派出 agent", "安排一个agent", "dispatch agent")
     for pat in config.get("triggers", []):
         if re.search(pat, user_input, re.IGNORECASE):
             return True, explicit_target or default_agent
 
-    # Trigger 2: dispatch verb directly targeting a registered agent (e.g. "派出 picode", "dispatch picode")
+    # Trigger 3: dispatch verb directly targeting a registered agent (e.g. "派出 picode", "安排 picode")
     if explicit_target:
         for token, canonical in alias_pairs:
             if canonical != explicit_target or not token:
                 continue
-            verb_pat = r"(?:派出|派|dispatch)\s*(?:本地\s*)?" + re.escape(token)
+            verb_pat = r"(?:派出|派|安排|叫|让|找|起|开|启动|dispatch|spawn|launch)\s*(?:本地\s*)?" + re.escape(token)
             if re.search(verb_pat, user_input, re.IGNORECASE):
                 return True, explicit_target
 
@@ -135,9 +147,11 @@ def handle_pre_invocation(payload: Dict[str, Any], config: Dict[str, Any]) -> No
 
     msg = (
         "[agent-dispatch] The user requested dispatching a local agent (target: {target}). "
-        "Do not call built-in invoke_subagent; execute "
-        '{bin} --agent {target} --prompt "<task description>" '
-        "(or --prompt-file - for multiline prompts) and summarize the result for the user."
+        "Do not call built-in invoke_subagent or launch another Orca agent "
+        "(orca agent launch / orca orchestration worker-start / orca worktree create --agent); "
+        'execute {bin} --agent {target} --prompt "<task description>" '
+        "(pass --cwd <dir> for another repo, or --prompt-file - for multiline prompts) "
+        "and summarize the result for the user."
     ).format(target=target, bin=DISPATCH_BIN)
 
     print(
@@ -148,10 +162,25 @@ def handle_pre_invocation(payload: Dict[str, Any], config: Dict[str, Any]) -> No
     )
 
 
+ORCA_AGENT_LAUNCH_RE = re.compile(
+    r"(?:^|[;&|(\s])(?:[^\s\"']*[/\\])?orca(?:-dev|-ide)?\s+"
+    r"(?:agent\s+launch|orchestration\s+worker-start|worktree\s+create\b[^\n]*--agent)\b"
+)
+
+
 def handle_pre_tool_use(payload: Dict[str, Any], config: Dict[str, Any]) -> None:
     tool_call = payload.get("toolCall") or {}
     tool_name = str(tool_call.get("name") or "")
-    if tool_name != "invoke_subagent":
+    tool_args = tool_call.get("args") or {}
+
+    if tool_name == "invoke_subagent":
+        blocked_kind = "Built-in invoke_subagent"
+    elif tool_name == "run_command":
+        cmd_line = str(tool_args.get("CommandLine") or tool_args.get("command") or "")
+        if not ORCA_AGENT_LAUNCH_RE.search(cmd_line):
+            return
+        blocked_kind = "Launching a different Orca agent"
+    else:
         return
 
     user_input = str(payload.get("lastUserInput") or "")
@@ -160,9 +189,10 @@ def handle_pre_tool_use(payload: Dict[str, Any], config: Dict[str, Any]) -> None
         return
 
     reason = (
-        "Built-in invoke_subagent is blocked because this request matches a local agent dispatch rule "
-        '(target: {target}). Run instead: {bin} --agent {target} --prompt "<task description>"'
-    ).format(target=target, bin=DISPATCH_BIN)
+        "{kind} is blocked because this request matches a local agent dispatch rule "
+        '(target: {target}). Run instead: {bin} --agent {target} --prompt "<task description>" '
+        "(add --cwd <dir> when targeting another directory)."
+    ).format(kind=blocked_kind, target=target, bin=DISPATCH_BIN)
 
     print(json.dumps({"decision": "deny", "reason": reason}, ensure_ascii=False))
 
