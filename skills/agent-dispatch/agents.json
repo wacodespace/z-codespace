@@ -1,0 +1,32 @@
+{
+  "default": "picode",
+  "triggers": [
+    "派出\\s*(?:一个|个)?\\s*agent",
+    "派\\s*(?:一个|个)?\\s*agent",
+    "叫\\s*(?:一个|个)?\\s*agent",
+    "让\\s*(?:一个|个)?\\s*agent",
+    "dispatch\\s+agent"
+  ],
+  "bypass_patterns": [
+    "内置\\s*subagent",
+    "builtin\\s*subagent",
+    "invoke_subagent",
+    "research\\s*subagent"
+  ],
+  "agents": {
+    "picode": {
+      "aliases": [
+        "picode",
+        "pi"
+      ],
+      "command": "~/.local/bin/picode",
+      "args": [
+        "-p",
+        "{prompt}",
+        "--permission-mode",
+        "bypassPermissions"
+      ],
+      "description": "Default local coding agent (PiCode headless mode, bypassPermissions)"
+    }
+  }
+}

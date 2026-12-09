@@ -27,6 +27,7 @@ directory into:
 |---|---|
 | `~/.agents/skills/<name>` | Codex, Grok |
 | `~/.claude/skills/<name>` | Claude Code |
+| `~/.gemini/config/skills/<name>` | Antigravity / Gemini (when `~/.gemini/config` exists) |
 
 Executables in `skills/<name>/bin/` are symlinked into `~/.local/bin`.
 

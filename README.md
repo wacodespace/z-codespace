@@ -59,7 +59,8 @@ z-codespace/
 │   ├── profile-desktop.sh       # desktop/macos 与 desktop/linux 软链
 │   ├── profile-server.sh        # server 软链
 │   └── setup-ssh.sh             # ed25519 生成、GitHub 443、Include ~/.ssh/config.site
-└── skills/                      # 共享 Agent Skills（Claude / Codex / Grok 唯一真身）
+└── skills/                      # 共享 Agent Skills（Claude / Codex / Grok / Gemini 唯一真身）
+    ├── agent-dispatch/
     └── codex-account-switch/
 ```
 
@@ -69,7 +70,7 @@ z-codespace/
 - **tmux**：前缀 `C-a`、vi 模式、与 nvim 无缝导航（`C-h/j/k/l`）、Pane 互换（`C-a H/J/K/L`）。
 - **Neovim (LazyVim)**：Leader 为 `Space`，需 Neovim ≥ 0.11.2，首次打开自动拉插件；Visual 模式 `<Space>xs` 复制「绝对路径 + 选中代码」给 AI CLI。
 - **SSH**：`scripts/setup-ssh.sh` 复用已有 key 或生成 `~/.ssh/id_ed25519`，配置 `github.com` 走 `ssh.github.com:443`、钉 `known_hosts`，并在存在 `~/.ssh/config.site` 时写入 `Include`。
-- **共享 Agent Skills**：`skills/<name>/` 按目录软链到 `~/.agents/skills/<name>`（Codex / Grok）和 `~/.claude/skills/<name>`（Claude Code），`skills/<name>/bin/*` 链到 `~/.local/bin`。维护约定见 [AGENTS.md](AGENTS.md)。
+- **共享 Agent Skills**：`skills/<name>/` 按目录软链到 `~/.agents/skills/<name>`（Codex / Grok）、`~/.claude/skills/<name>`（Claude Code）和 `~/.gemini/config/skills/<name>`（Antigravity / Gemini，仅在 `~/.gemini/config` 存在时），`skills/<name>/bin/*` 链到 `~/.local/bin`。维护约定见 [AGENTS.md](AGENTS.md)。
 
 ## 私有配置
 
