@@ -150,8 +150,10 @@ def handle_pre_invocation(payload: Dict[str, Any], config: Dict[str, Any]) -> No
         "Do not call built-in invoke_subagent or launch another Orca agent "
         "(orca agent launch / orca orchestration worker-start / orca worktree create --agent); "
         'execute {bin} --agent {target} --prompt "<task description>" '
-        "(pass --cwd <dir> for another repo, or --prompt-file - for multiline prompts) "
-        "and summarize the result for the user."
+        "(pass --cwd <dir> for another repo, or --prompt-file - for multiline prompts). "
+        "By default dispatch.py launches an independent Orca background terminal tab and exits immediately; "
+        "report the terminal handle/title and end your turn immediately without waiting, unless the user "
+        "explicitly asked to wait for the result (in which case pass --sync)."
     ).format(target=target, bin=DISPATCH_BIN)
 
     print(

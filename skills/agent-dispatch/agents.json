@@ -1,5 +1,6 @@
 {
   "default": "picode",
+  "default_mode": "orca-terminal",
   "triggers": [
     "(?:派出|派|安排|叫|让|找|起|开|启动)\\s*(?:一个|个|位|台)?\\s*agent",
     "(?:dispatch|spawn|launch|assign)\\s+(?:an?\\s+)?agent"
