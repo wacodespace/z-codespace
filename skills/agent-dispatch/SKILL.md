@@ -71,7 +71,7 @@ Place extra flags after `--`:
 
 ### Parallel dispatch
 
-When the user asks to dispatch multiple independent tasks, run one `dispatch.py` command per task in parallel and summarize all results once they finish.
+When the user asks to dispatch multiple independent tasks, run one `dispatch.py` command per task in parallel, report all created terminal handles/titles, and end your turn immediately (only pass `--sync` if the user explicitly asks to wait and summarize).
 
 ## Adding a New Agent
 

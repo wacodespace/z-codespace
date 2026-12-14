@@ -430,14 +430,19 @@ def launch_orca_terminal(
         )
         if ok:
             res = data.get("result", data) if isinstance(data, dict) else {}
+            terminal_obj = res.get("terminal") if isinstance(res, dict) and isinstance(res.get("terminal"), dict) else {}
             handle = (
                 res.get("terminalHandle")
                 or res.get("handle")
-                or (res.get("terminal") or {}).get("handle")
+                or terminal_obj.get("handle")
                 if isinstance(res, dict)
                 else None
             )
-            worktree_id = res.get("worktreeId") if isinstance(res, dict) else None
+            worktree_id = (
+                res.get("worktreeId") or terminal_obj.get("worktreeId")
+                if isinstance(res, dict)
+                else None
+            )
             info = {
                 "ok": True,
                 "mode": "orca-terminal",
